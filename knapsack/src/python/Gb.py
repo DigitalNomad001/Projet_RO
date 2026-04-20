@@ -30,7 +30,7 @@ def solve_knapsack_gurobi(file_path: str, time_limit=None):
     model = Model("knapsack_01")
 
     if time_limit is not None:
-        model.Params.TimeLimit = time_limit
+        model.Params.TimeLimit = time_limit#如果用户传了时间上限，就设置给 Gurobi如果没有传，就不设限制
 
     # x[i] = 1 表示选择第 i 个物品
     x = {}
@@ -49,6 +49,7 @@ def solve_knapsack_gurobi(file_path: str, time_limit=None):
         name="capacity"
     )
 
+
     model.optimize()
 
     if model.Status == GRB.OPTIMAL or model.Status == GRB.TIME_LIMIT:
@@ -63,25 +64,33 @@ def solve_knapsack_gurobi(file_path: str, time_limit=None):
                 total_weight += items[i]["weight"]
 
         return {
-            "status": model.Status,
-            "objective": model.ObjVal if model.SolCount > 0 else None,
-            "total_profit": total_profit,
-            "total_weight": total_weight,
-            "chosen_count": len(chosen_items),
-            "chosen_items": chosen_items,
-            "capacity": capacity,
-            "n": n
+        "status": model.Status,
+        "objective": model.ObjVal if model.SolCount > 0 else None,
+        "total_profit": total_profit,
+        "total_weight": total_weight,
+        "chosen_count": len(chosen_items),
+        "chosen_items": chosen_items,
+        "capacity": capacity,
+        "n": n,
+        "runtime": model.Runtime,
+        "node_count": model.NodeCount,
+        "mip_gap": model.MIPGap if model.SolCount > 0 else None,
+        "pair_cut_count": 0
         }
 
     return {
-        "status": model.Status,
-        "objective": None,
-        "total_profit": None,
-        "total_weight": None,
-        "chosen_count": 0,
-        "chosen_items": [],
-        "capacity": capacity,
-        "n": n
+    "status": model.Status,
+    "objective": None,
+    "total_profit": None,
+    "total_weight": None,
+    "chosen_count": 0,
+    "chosen_items": [],
+    "capacity": capacity,
+    "n": n,
+    "runtime": model.Runtime,
+    "node_count": model.NodeCount,
+    "mip_gap": None,
+    "pair_cut_count": 0
     }
 
 
